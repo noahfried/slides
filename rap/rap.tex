@@ -159,13 +159,26 @@
     \end{columns}
   \end{frame}}
 
+% Kahoot song slide: \songslide{number}{url}
+\newcommand{\songslide}[2]{%
+  \begin{frame}[plain]
+    \begin{columns}[c,onlytextwidth]
+      \begin{column}{0.36\textwidth}\centering
+        {\small\color{muted}Song #1 of 12\par}\vspace{0.6em}
+        {\fontsize{30}{34}\selectfont\bfseries\href{#2}{{\color{oldred}$\blacktriangleright$}\ \color{navy}Play}\par}
+      \end{column}
+      \begin{column}{0.62\textwidth}\centering
+        \includegraphics[width=\linewidth]{kahoot_map.png}
+      \end{column}
+    \end{columns}
+  \end{frame}}
+
 \begin{document}
 
 \begin{frame}[plain]
   \begin{columns}[c]
     \begin{column}{0.55\textwidth}
       {\fontsize{40}{44}\selectfont\bfseries\color{navy} Rap}\\[0.8em]
-      {\Large\color{muted} From the Bronx to SoundCloud}\\[0.6em]
       {\color{oldred}\rule{3cm}{1.5pt}}
     \end{column}
     \begin{column}{0.4\textwidth}
@@ -175,7 +188,6 @@
 \end{frame}
 
 \begin{thinkframe}
-  {\color{oldred}\textbf{Think}}\\[0.8em]
   Who here listens to rap?
 \end{thinkframe}
 
@@ -250,11 +262,32 @@
 \section{Kahoot}
 
 \begin{frame}{Kahoot: Where is it from?}
-  \begin{itemize}\setlength{\itemsep}{0.9em}
-    \item You'll hear 20 seconds of a song
-    \item Guess the city: \alert{Los Angeles}, \alert{Atlanta}, \alert{Chicago}, or \alert{Detroit}
-    \item Join at \alert{kahoot.it}
-  \end{itemize}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.4\textwidth}
+      \begin{itemize}\setlength{\itemsep}{0.9em}
+        \item Listen to the song
+        \item Pick the \alert{pin} where it comes from
+        \item Join at \alert{kahoot.it}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.58\textwidth}\centering
+      \includegraphics[width=\linewidth]{kahoot_map.png}\\[0.2em]
+      {\tiny\color{muted}Map data: US Census Bureau (public domain)\par}
+    \end{column}
+  \end{columns}
 \end{frame}
+
+\songslide{1}{https://www.youtube.com/watch?v=xvZqHgFz51I}
+\songslide{2}{https://www.youtube.com/watch?v=g0v7Ow6Epog}
+\songslide{3}{https://www.youtube.com/watch?v=1plPyJdXKIY}
+\songslide{4}{https://www.youtube.com/watch?v=pWh4O6ujK4o}
+\songslide{5}{https://www.youtube.com/watch?v=S-sJp1FfG7Q}
+\songslide{6}{https://www.youtube.com/watch?v=_CL6n0FJZpk}
+\songslide{7}{https://www.youtube.com/watch?v=tgA-wVkuZGo}
+\songslide{8}{https://www.youtube.com/watch?v=tRWpY3TV-j4}
+\songslide{9}{https://www.youtube.com/watch?v=h4UqMyldS7Q}
+\songslide{10}{https://www.youtube.com/watch?v=JdV0mmHrfBM}
+\songslide{11}{https://www.youtube.com/watch?v=_Ym7Mg4yTZc}
+\songslide{12}{https://www.youtube.com/watch?v=4H43ils7p6k}
 
 \end{document}

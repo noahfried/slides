@@ -1,6 +1,8 @@
-# Kahoot clips: Where's this rap from?
+# Kahoot: Where's this rap from?
 
-Import `kahoot_import.xlsx` (Kahoot: Create → Import spreadsheet). Then for each question: Add media → YouTube → paste the link → set a 20-second start/end window. Pick a window after any intro, without a city name in it. Answers are always 1 Los Angeles, 2 Atlanta, 3 Chicago, 4 Detroit.
+1. Import `kahoot_import.xlsx` (Create → Kahoot → Add question → Import spreadsheet).
+2. On every question, add the image `images/kahoot_map.png` (Add media → upload). Its pins match Kahoot's answer buttons: red ▲ Los Angeles, blue ◆ Atlanta, yellow ● Chicago, green ■ Detroit.
+3. In class, play each song from the matching "Song N of 12" slide in `rap.pdf` (click ▶ Play), then switch back to Kahoot.
 
 | Q | Song (don't show students) | Answer | YouTube |
 |---|---|---|---|
