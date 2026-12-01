@@ -1,0 +1,260 @@
+% Rap
+% Compile with: latexmk -pdf rap.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,positioning,calc,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\graphicspath{{images/}}
+
+% ---------- Colors ----------
+\definecolor{navy}{HTML}{1C2541}
+\definecolor{oldred}{HTML}{B22234}   % US flag red, also the accent color
+\definecolor{oldblue}{HTML}{3C3B6E}  % US flag blue
+\definecolor{ink}{HTML}{2B2B2B}
+\definecolor{muted}{HTML}{8A8F98}
+\definecolor{paper}{HTML}{FFFFFF}
+\definecolor{dem}{HTML}{2E5FA3}      % Democrats
+\definecolor{rep}{HTML}{C0392B}      % Republicans
+\definecolor{austria}{HTML}{C8102E}  % Austria red, for USA-vs-Austria comparisons
+
+% ---------- Minimal theme ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{alerted text}{fg=oldred}
+\setbeamercolor{footnote}{fg=muted}
+\setbeamerfont{frametitle}{size=\Large, series=\bfseries}
+\setbeamertemplate{itemize item}{\color{oldred}\textbullet}
+\setbeamertemplate{itemize subitem}{\color{muted}--}
+\setbeamertemplate{enumerate item}{\color{oldred}\insertenumlabel.}
+\setbeamersize{text margin left=1.1cm, text margin right=1.1cm}
+\hypersetup{colorlinks=true, urlcolor=dem, linkcolor=navy}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.5cm}%
+  \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par
+  \vspace{0.15cm}{\color{navy!15}\rule{\textwidth}{0.4pt}}\par}
+
+\setbeamertemplate{footline}{%
+  \hfill{\tiny\color{muted}\insertframenumber}\hspace*{0.6cm}\vspace*{0.35cm}}
+
+% Plain divider at the start of each section
+\AtBeginSection{%
+  \begin{frame}[plain,noframenumbering]
+    \centering
+    {\LARGE\bfseries\color{navy}\insertsection}\\[0.6em]
+    {\color{oldred}\rule{1.5cm}{0.8pt}}
+  \end{frame}}
+
+% "Think" question slides: \begin{thinkframe} ... \end{thinkframe}
+\newenvironment{thinkframe}{%
+  \begin{frame}[plain,noframenumbering,environment=thinkframe]\centering\Large}{\end{frame}}
+
+% ---------- Helpers ----------
+% Small grey source line at the bottom of a frame
+\newcommand{\source}[1]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west, font=\tiny, text=muted, text width=0.85\paperwidth, align=left]
+      at ($(current page.south west)+(0.6cm,0.25cm)$) {#1};
+  \end{tikzpicture}}
+
+% Quote box with a thin red rule on the left; optional arg e.g. [fontupper=\itshape\small]
+\newtcolorbox{textquote}[1][]{%
+  enhanced, frame hidden, boxrule=0pt, sharp corners,
+  colback=navy!4, borderline west={2pt}{0pt}{oldred},
+  left=10pt, right=8pt, top=6pt, bottom=6pt, fontupper=\itshape, #1}
+
+% Photo + name + short bio (use inside a column): \candidate{file}{Name}{bio}
+\newcommand{\candidate}[3]{%
+  \begin{minipage}[t]{\linewidth}\centering
+    \includegraphics[height=3.5cm]{#1}\\[0.5em]
+    {\large\bfseries\color{navy}#2}\\[0.4em]
+    \begin{minipage}{0.9\linewidth}\raggedright\small #3\end{minipage}
+  \end{minipage}}
+
+% Big number with a caption (use inside a column): \bignum{color}{91\%}{caption}
+\newcommand{\bignum}[3]{%
+  \begin{minipage}[t]{\linewidth}\centering
+    {\fontsize{34}{38}\selectfont\bfseries\color{#1}#2}\\[0.3em]
+    {\small #3}
+  \end{minipage}}
+
+% US flag drawn in TikZ (hoist height = #1), e.g. \usflag{3cm}
+\newcommand{\usflag}[1]{%
+  \begin{tikzpicture}[x=#1, y=#1]
+    \def\fly{1.9}
+    \foreach \i in {0,...,12} {
+      \pgfmathsetmacro{\c}{mod(\i,2)==0 ? 1 : 0}
+      \ifdim\c pt=1pt
+        \fill[oldred] (0,{1-(\i+1)/13}) rectangle (\fly,{1-\i/13});
+      \else
+        \fill[white] (0,{1-(\i+1)/13}) rectangle (\fly,{1-\i/13});
+      \fi
+    }
+    \def\cw{0.76} \def\ch{0.5385}
+    \fill[oldblue] (0,{1-\ch}) rectangle (\cw,1);
+    \foreach \r in {1,...,9} {
+      \pgfmathsetmacro{\isodd}{mod(\r,2)}
+      \ifdim\isodd pt=1pt
+        \foreach \k in {0,...,5}
+          \node[star, star points=5, star point ratio=2.618, fill=white, inner sep=0pt,
+                minimum size=0.0616*#1] at ({(2*\k+1)*\cw/12},{1-\r*\ch/10}) {};
+      \else
+        \foreach \k in {0,...,4}
+          \node[star, star points=5, star point ratio=2.618, fill=white, inner sep=0pt,
+                minimum size=0.0616*#1] at ({(2*\k+2)*\cw/12},{1-\r*\ch/10}) {};
+      \fi
+    }
+    \draw[ink!30, line width=0.3pt] (0,0) rectangle (\fly,1);
+  \end{tikzpicture}}
+
+% Agree/disagree spectrum for "spectrum game" activities
+\newcommand{\spectrum}{%
+  \begin{tikzpicture}
+    \shade[left color=oldblue, right color=oldred, rounded corners=2pt] (0,0) rectangle (11,0.18);
+    \node[anchor=north, font=\small, text=oldblue] at (0,-0.15) {Strongly disagree};
+    \node[anchor=north, font=\small, text=muted] at (5.5,-0.15) {Neutral};
+    \node[anchor=north, font=\small, text=oldred] at (11,-0.15) {Strongly agree};
+    \fill[paper, draw=muted] (5.5,0.09) circle (2.5pt);
+  \end{tikzpicture}}
+
+% One statement per slide: \statement{number}{total}{text}
+\newcommand{\statement}[3]{%
+  \begin{frame}[plain]
+    \vfill
+    \begin{center}
+      {\small\color{muted}Statement #1 of #2}\\[1.2em]
+      {\LARGE\bfseries #3}
+    \end{center}
+    \vfill
+    \begin{center}\spectrum\end{center}
+    \vspace{1.2cm}
+  \end{frame}}
+
+
+% ---------- Helpers for this deck ----------
+\usepackage{amssymb}
+% Artist slide: \artist{image}{Name}{one line or empty}{song text}{url}{credit}
+\newcommand{\artist}[6]{%
+  \begin{frame}[plain]
+    \begin{columns}[c,onlytextwidth]
+      \begin{column}{0.42\textwidth}\centering
+        \includegraphics[height=6.2cm,width=\linewidth,keepaspectratio]{#1}\\[0.2em]
+        {\tiny\color{muted}#6\par}
+      \end{column}
+      \begin{column}{0.53\textwidth}
+        {\fontsize{30}{34}\selectfont\bfseries\color{navy}#2\par}\vspace{0.4em}
+        {\color{oldred}\rule{2cm}{1.2pt}\par}\vspace{0.8em}
+        \ifx\relax#3\relax\else{\large #3\par}\vspace{1em}\fi
+        {\Large\href{#5}{{\color{oldred}$\blacktriangleright$}\ \color{ink}#4}\par}
+      \end{column}
+    \end{columns}
+  \end{frame}}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      {\fontsize{40}{44}\selectfont\bfseries\color{navy} Rap}\\[0.8em]
+      {\Large\color{muted} From the Bronx to SoundCloud}\\[0.6em]
+      {\color{oldred}\rule{3cm}{1.5pt}}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \centering\usflag{2.9cm}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{thinkframe}
+  {\color{oldred}\textbf{Think}}\\[0.8em]
+  Who here listens to rap?
+\end{thinkframe}
+
+\begin{frame}{Hip hop vs.\ rap}
+  \begin{itemize}\setlength{\itemsep}{0.9em}
+    \item What's the difference?
+    \item \alert{Hip hop:} a genre and a whole culture
+    \item \alert{Rap:} a type of vocal performance
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Hip hop culture}
+  \begin{itemize}\setlength{\itemsep}{0.9em}
+    \item Born in the \alert{Bronx}, New York: clubs and block parties
+    \item Disco was the main dance music
+    \item Breakdancing helped create a new genre
+  \end{itemize}
+\end{frame}
+
+\section{Modern subgenres}
+
+\begin{frame}{Los Angeles: gangsta rap}
+  \begin{itemize}\setlength{\itemsep}{0.8em}
+    \item Shift from DJ culture to the experiences of urban gangs
+    \item N.W.A, \textit{Straight Outta Compton} (1988)
+    \item \alert{G-funk}: slow, funky synths (Dr.\ Dre, Snoop Dogg)
+    \item East Coast vs.\ West Coast rivalry: 2Pac vs.\ Biggie
+    \item Today: more ``lyrical'' storytelling (Kendrick Lamar)
+  \end{itemize}
+\end{frame}
+
+\artist{kendrick.jpg}{Kendrick Lamar}{From Compton\\[0.3em] Pulitzer Prize for Music (2018)\\[0.3em] Super Bowl halftime show (2025)}{``Alright'' (2015)}{https://www.youtube.com/watch?v=Z-48u_uWMHY}{Photo: Fuzheado, CC BY-SA 4.0}
+
+\begin{frame}{Atlanta: trap}
+  \begin{itemize}\setlength{\itemsep}{0.9em}
+    \item ``Trap house'': a house where drugs are sold
+    \item Minimal production
+    \item Fast \alert{hi-hats} and heavy bass (808s)
+  \end{itemize}
+\end{frame}
+
+\artist{gucci.jpg}{Gucci Mane}{}{``Lemonade'' (2009)}{https://www.youtube.com/watch?v=H6Q4s_ZdvAQ}{Photo: Evan Guest, CC BY 2.0}
+
+\begin{frame}{Chicago: drill}
+  \begin{itemize}\setlength{\itemsep}{0.9em}
+    \item ``Drill'': street slang for fighting or shooting
+    \item \alert{O-Block}: a few blocks on the South Side
+    \item Confrontational, violent lyrics
+    \item Complex rhythm: syncopation
+  \end{itemize}
+\end{frame}
+
+\artist{keef.jpg}{Chief Keef}{}{``Love Sosa'' (2012)}{https://www.youtube.com/watch?v=YWyHZNBz6FE}{Photo: glenjamn3, CC BY 3.0}
+
+\begin{frame}{Midwest: Detroit and Flint}
+  \begin{itemize}\setlength{\itemsep}{0.9em}
+    \item ``Uptempo''
+    \item Detroit and Flint, Michigan
+    \item \alert{Off-beat} flows and dark piano loops
+    \item Influence: J Dilla's drum instrumentals
+  \end{itemize}
+\end{frame}
+
+\artist{rio.jpg}{Rio Da Yung OG}{}{``Legendary''}{https://www.youtube.com/watch?v=f-vom4vjA2k}{Photo: Shearwater Visuals, CC BY 4.0}
+
+\begin{frame}{The internet: SoundCloud and mumble rap}
+  \begin{itemize}\setlength{\itemsep}{0.9em}
+    \item Emphasis not on lyrics but on \alert{melody} and \alert{mood}
+  \end{itemize}
+\end{frame}
+
+\section{Kahoot}
+
+\begin{frame}{Kahoot: Where is it from?}
+  \begin{itemize}\setlength{\itemsep}{0.9em}
+    \item You'll hear 20 seconds of a song
+    \item Guess the city: \alert{Los Angeles}, \alert{Atlanta}, \alert{Chicago}, or \alert{Detroit}
+    \item Join at \alert{kahoot.it}
+  \end{itemize}
+\end{frame}
+
+\end{document}
