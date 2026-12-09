@@ -1,0 +1,309 @@
+% Nature vs. Nurture and the "Self-Made Man"
+% Compile with: latexmk -pdf <file>.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,positioning,calc,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\graphicspath{{images/}}
+
+% ---------- Colors ----------
+\definecolor{navy}{HTML}{1C2541}
+\definecolor{oldred}{HTML}{B22234}   % US flag red, also the accent color
+\definecolor{oldblue}{HTML}{3C3B6E}  % US flag blue
+\definecolor{ink}{HTML}{2B2B2B}
+\definecolor{muted}{HTML}{8A8F98}
+\definecolor{paper}{HTML}{FFFFFF}
+\definecolor{dem}{HTML}{2E5FA3}      % Democrats
+\definecolor{rep}{HTML}{C0392B}      % Republicans
+\definecolor{austria}{HTML}{C8102E}  % Austria red, for USA-vs-Austria comparisons
+
+% ---------- Minimal theme ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{alerted text}{fg=oldred}
+\setbeamercolor{footnote}{fg=muted}
+\setbeamerfont{frametitle}{size=\Large, series=\bfseries}
+\setbeamertemplate{itemize item}{\color{oldred}\textbullet}
+\setbeamertemplate{itemize subitem}{\color{muted}--}
+\setbeamertemplate{enumerate item}{\color{oldred}\insertenumlabel.}
+\setbeamersize{text margin left=1.1cm, text margin right=1.1cm}
+\hypersetup{colorlinks=true, urlcolor=dem, linkcolor=navy}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.5cm}%
+  \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par
+  \vspace{0.15cm}{\color{navy!15}\rule{\textwidth}{0.4pt}}\par}
+
+\setbeamertemplate{footline}{%
+  \hfill{\tiny\color{muted}\insertframenumber}\hspace*{0.6cm}\vspace*{0.35cm}}
+
+% Plain divider at the start of each section
+\AtBeginSection{%
+  \begin{frame}[plain,noframenumbering]
+    \centering
+    {\LARGE\bfseries\color{navy}\insertsection}\\[0.6em]
+    {\color{oldred}\rule{1.5cm}{0.8pt}}
+  \end{frame}}
+
+% "Think" question slides: \begin{thinkframe} ... \end{thinkframe}
+\newenvironment{thinkframe}{%
+  \begin{frame}[plain,noframenumbering,environment=thinkframe]\centering\Large}{\end{frame}}
+
+% ---------- Helpers ----------
+% Small grey source line at the bottom of a frame
+\newcommand{\source}[1]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west, font=\tiny, text=muted, text width=0.85\paperwidth, align=left]
+      at ($(current page.south west)+(0.6cm,0.25cm)$) {#1};
+  \end{tikzpicture}}
+
+% Quote box with a thin red rule on the left; optional arg e.g. [fontupper=\itshape\small]
+\newtcolorbox{textquote}[1][]{%
+  enhanced, frame hidden, boxrule=0pt, sharp corners,
+  colback=navy!4, borderline west={2pt}{0pt}{oldred},
+  left=10pt, right=8pt, top=6pt, bottom=6pt, fontupper=\itshape, #1}
+
+% Photo + name + short bio (use inside a column): \candidate{file}{Name}{bio}
+\newcommand{\candidate}[3]{%
+  \begin{minipage}[t]{\linewidth}\centering
+    \includegraphics[height=3.5cm]{#1}\\[0.5em]
+    {\large\bfseries\color{navy}#2}\\[0.4em]
+    \begin{minipage}{0.9\linewidth}\raggedright\small #3\end{minipage}
+  \end{minipage}}
+
+% Big number with a caption (use inside a column): \bignum{color}{91\%}{caption}
+\newcommand{\bignum}[3]{%
+  \begin{minipage}[t]{\linewidth}\centering
+    {\fontsize{34}{38}\selectfont\bfseries\color{#1}#2}\\[0.3em]
+    {\small #3}
+  \end{minipage}}
+
+% US flag drawn in TikZ (hoist height = #1), e.g. \usflag{3cm}
+\newcommand{\usflag}[1]{%
+  \begin{tikzpicture}[x=#1, y=#1]
+    \def\fly{1.9}
+    \foreach \i in {0,...,12} {
+      \pgfmathsetmacro{\c}{mod(\i,2)==0 ? 1 : 0}
+      \ifdim\c pt=1pt
+        \fill[oldred] (0,{1-(\i+1)/13}) rectangle (\fly,{1-\i/13});
+      \else
+        \fill[white] (0,{1-(\i+1)/13}) rectangle (\fly,{1-\i/13});
+      \fi
+    }
+    \def\cw{0.76} \def\ch{0.5385}
+    \fill[oldblue] (0,{1-\ch}) rectangle (\cw,1);
+    \foreach \r in {1,...,9} {
+      \pgfmathsetmacro{\isodd}{mod(\r,2)}
+      \ifdim\isodd pt=1pt
+        \foreach \k in {0,...,5}
+          \node[star, star points=5, star point ratio=2.618, fill=white, inner sep=0pt,
+                minimum size=0.0616*#1] at ({(2*\k+1)*\cw/12},{1-\r*\ch/10}) {};
+      \else
+        \foreach \k in {0,...,4}
+          \node[star, star points=5, star point ratio=2.618, fill=white, inner sep=0pt,
+                minimum size=0.0616*#1] at ({(2*\k+2)*\cw/12},{1-\r*\ch/10}) {};
+      \fi
+    }
+    \draw[ink!30, line width=0.3pt] (0,0) rectangle (\fly,1);
+  \end{tikzpicture}}
+
+% Agree/disagree spectrum for "spectrum game" activities
+\newcommand{\spectrum}{%
+  \begin{tikzpicture}
+    \shade[left color=oldblue, right color=oldred, rounded corners=2pt] (0,0) rectangle (11,0.18);
+    \node[anchor=north, font=\small, text=oldblue] at (0,-0.15) {Strongly disagree};
+    \node[anchor=north, font=\small, text=muted] at (5.5,-0.15) {Neutral};
+    \node[anchor=north, font=\small, text=oldred] at (11,-0.15) {Strongly agree};
+    \fill[paper, draw=muted] (5.5,0.09) circle (2.5pt);
+  \end{tikzpicture}}
+
+% One statement per slide: \statement{number}{total}{text}
+\newcommand{\statement}[3]{%
+  \begin{frame}[plain]
+    \vfill
+    \begin{center}
+      {\small\color{muted}Statement #1 of #2}\\[1.2em]
+      {\LARGE\bfseries #3}
+    \end{center}
+    \vfill
+    \begin{center}\spectrum\end{center}
+    \vspace{1.2cm}
+  \end{frame}}
+
+\begin{document}
+
+% One row per person: photo, then name + bio and score on click
+% \bio{file}{Name}{bio overlay}{score overlay}{bio lines}{score}
+\newcommand{\bio}[6]{%
+  \begin{minipage}[c]{1.6cm}\includegraphics[height=1.85cm]{#1}\end{minipage}\hspace{0.5cm}%
+  \begin{minipage}[c]{9.3cm}
+    \uncover<#3->{{\large\bfseries\color{navy}#2}\\[0.15em]{\small #5}}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{2.2cm}\raggedleft
+    \uncover<#4->{{\Large\bfseries\color{oldred}Score: #6}}
+  \end{minipage}}
+
+% ---------- Title slide ----------
+\begin{frame}[plain]
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      {\fontsize{28}{32}\selectfont\bfseries\color{navy} Nature vs.\ Nurture}\\[0.3em]
+      {\fontsize{20}{24}\selectfont\bfseries\color{navy} and the ``Self-Made Man''}\\[0.8em]
+      {\color{oldred}\rule{3cm}{1.5pt}}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \centering\usflag{2.4cm}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------- Question ----------
+\begin{frame}[plain,noframenumbering]
+  \centering\vfill
+  {\LARGE What is a self-made man?}
+  \vfill
+\end{frame}
+
+\begin{frame}{What is a self-made man?}
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}
+      \begin{itemize}\setlength{\itemsep}{1em}
+        \item Frederick Douglass, 1859: anyone who rises \alert{without inherited wealth} or a favorable start
+        \item ``Rags to riches''
+        \item Douglass himself: a good example
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \centering
+      \includegraphics[height=5.6cm]{douglass.jpg}\\[0.2em]
+      {\tiny\color{muted} Frederick Douglass, c.\ 1879. Photo: George K.\ Warren (public domain)\par}
+    \end{column}
+  \end{columns}
+  \source{Source: Frederick Douglass, ``Self-Made Men'' (first delivered 1859).}
+\end{frame}
+
+% ---------- Forbes score ----------
+\begin{frame}{Forbes score}
+  \begin{itemize}\setlength{\itemsep}{0.9em}
+    \item What is the \alert{Forbes 400}?
+      \begin{itemize}
+        \item<2-> The 400 richest people in the U.S.
+      \end{itemize}
+    \item Self-made score:
+      \begin{itemize}\setlength{\itemsep}{0.3em}
+        \item \textbf{1}: inherited money, no work to grow it
+        \item \textbf{10}: grew up poor, overcame major obstacles
+        \item \textbf{6 or higher} = ``self-made''
+      \end{itemize}
+  \end{itemize}
+  \source{Source: Forbes.}
+\end{frame}
+
+\begin{frame}{Forbes score}
+  \vfill
+  \centering
+  \includegraphics[height=5.2cm]{musk.jpg}\hspace{0.6cm}%
+  \includegraphics[height=5.2cm]{trump.jpg}\hspace{0.6cm}%
+  \includegraphics[height=5.2cm]{walton.jpg}
+  \vfill
+  \source{Photos: UK Government (CC BY 2.0); Daniel Torok, The White House (public domain); Stephen Ironside (CC BY 4.0).}
+\end{frame}
+
+\begin{frame}{Forbes score}
+  \vspace{-0.2em}
+  \bio{musk.jpg}{Elon Musk}{2}{5}{Born 1971, Pretoria, South Africa \textbullet{} Moved to Canada at 17\\Father: engineer, property developer \textbullet{} Tesla, SpaceX}{8}\\[0.5em]
+  \bio{trump.jpg}{Donald Trump}{3}{5}{Born 1946, New York City \textbullet{} Father: real-estate developer\\Took over father's company, 1971}{4}\\[0.5em]
+  \bio{walton.jpg}{Alice Walton}{4}{5}{Born 1949, Arkansas \textbullet{} Father founded Walmart\\Inherited her share}{1}
+  \source{Source: Forbes profiles (scores as of Dec.\ 2026).}
+\end{frame}
+
+\begin{frame}{Forbes score}
+  \begin{itemize}\setlength{\itemsep}{1em}
+    \item Only a \alert{rough idea}
+    \item Jeff Bezos: started Amazon in a garage, parents invested \alert{\$250K}
+    \item Bill Gates: mother knew IBM's chairman
+    \item Adoption study: entrepreneur parent $\rightarrow$ \alert{+60\%} chance
+  \end{itemize}
+  \source{Sources: Bloomberg (2018); Lindquist, Sol \& Van Praag, \emph{Journal of Labor Economics} (2015).}
+\end{frame}
+
+% ---------- A lot of work ----------
+\begin{frame}{A lot of work}
+  \begin{itemize}\setlength{\itemsep}{1.2em}
+    \item Median full-time salary in Austria: \alert{\texteuro{}55,678} a year
+    \item How many years to earn \alert{\texteuro{}1 billion}?
+  \end{itemize}
+  \vspace{1.5em}
+  \begin{center}
+    \uncover<2->{{\fontsize{34}{38}\selectfont\bfseries\color{oldred}about 18,000 years}}
+  \end{center}
+  \source{Source: Statistik Austria (2024 data).}
+\end{frame}
+
+\begin{frame}{A lot of work}
+  \begin{itemize}\setlength{\itemsep}{0.9em}
+    \item Musk: ``80, sometimes over 100'' hours a week
+    \item But: 70 hours $\approx$ no more output than 56
+    \item Top founders start around \alert{age 45}
+    \item 2 in 3 new businesses close within 10 years
+    \item Billionaires \alert{own} things, they don't earn wages
+  \end{itemize}
+  \source{Sources: Elon Musk on X (2018); Pencavel, Stanford (2014); Azoulay et al.\ (2020); U.S.\ Bureau of Labor Statistics (2023).}
+\end{frame}
+
+% ---------- What it takes ----------
+\newcommand{\funnelrow}[3]{\uncover<#1->{#2} & \uncover<\the\numexpr#1+1\relax->{\textbf{\color{oldred}#3}} \\}
+\begin{frame}{Who will become a billionaire?}
+  \centering
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}l@{\hspace{2.5cm}}r@{}}
+    \toprule
+    \textbf{Where} & \textbf{Billionaires} \\
+    \midrule
+    \funnelrow{1}{The world \color{muted}(8.3 billion people)}{3,428}
+    \funnelrow{3}{Europe \color{muted}(744 million)}{about 875}
+    \funnelrow{5}{German-speaking countries \color{muted}(DE, AT, CH)}{266}
+    \funnelrow{7}{Austria \color{muted}(9.2 million)}{9}
+    \funnelrow{9}{Lower Austria \color{muted}(1.7 million)}{1.7}
+    \funnelrow{11}{Krems \color{muted}(25,500)}{0.025}
+    \funnelrow{13}{HAK/HAS Krems}{0.0008}
+    \funnelrow{15}{This room}{0.00002}
+    \bottomrule
+  \end{tabular}
+  \source{Sources: Forbes World's Billionaires (March 2026); UN; Statistik Austria (2025). From Lower Austria down: Austria's rate (about 1 in a million) times population.}
+\end{frame}
+
+% ---------- Activity ----------
+\begin{frame}{Activity}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}\setlength{\itemsep}{1em}
+        \item 4 groups
+        \item \alert{Elon Musk} vs.\ \alert{Jensen Huang}
+        \item One group: ``self-made''; one group: ``not self-made''
+        \item Research, then mini-debate
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{minipage}[t]{0.48\linewidth}\centering
+        \includegraphics[height=4cm]{musk.jpg}\\[0.3em]{\small\bfseries\color{navy}Elon Musk}
+      \end{minipage}\hfill
+      \begin{minipage}[t]{0.48\linewidth}\centering
+        \includegraphics[height=4cm]{huang.jpg}\\[0.3em]{\small\bfseries\color{navy}Jensen Huang}
+      \end{minipage}
+    \end{column}
+  \end{columns}
+  \source{Photos: UK Government (CC BY 2.0); Prime Minister's Office, India (GODL-India).}
+\end{frame}
+
+\end{document}
