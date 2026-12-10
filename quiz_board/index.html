@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Big American Quiz</title>
+<style>
+:root{--navy:#1b2a5c;--navy2:#24376f;--deep:#101a3d;--red:#c8102e;--gold:#f4c542;--ink:#fff;--soft:#c9d3f0;--green:#2e9d5b}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:18px/1.3 "Helvetica Neue",Arial,system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--navy);border-bottom:4px solid var(--red)}
+h1{font-size:24px;margin:0;margin-right:auto;letter-spacing:.02em}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--navy2);border:2px solid #3b4f8f;border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--gold)}
+button:disabled{opacity:.35;cursor:default}
+button.main{background:var(--gold);color:#221a00;border-color:var(--gold)}
+button.ok{background:var(--green);border-color:var(--green)}
+button.no{background:var(--red);border-color:var(--red)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{font:inherit;color:var(--ink);background:var(--deep);border:2px solid #3b4f8f;border-radius:6px;padding:6px 8px}
+main{flex:1;display:flex;flex-direction:column;padding:14px;gap:14px;min-height:0}
+.hidden{display:none!important}
+
+/* setup */
+.setup{max-width:520px;margin:6vh auto;background:var(--navy);border-radius:14px;padding:26px 30px}
+.setup h2{margin-top:0}
+.setup .row{display:flex;gap:8px;margin:8px 0}
+.setup .row input{flex:1}
+.setup .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+
+/* board */
+.board{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:auto repeat(5,1fr);gap:8px;min-height:0}
+.cat{background:var(--navy);border-bottom:4px solid var(--red);display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 6px;font-weight:800;text-transform:uppercase;font-size:clamp(14px,1.6vw,26px);letter-spacing:.03em;border-radius:6px 6px 0 0;min-height:70px}
+.cell{background:var(--navy2);border:none;border-radius:6px;font-size:clamp(26px,4.2vw,64px);font-weight:800;color:var(--gold);display:flex;align-items:center;justify-content:center;padding:0}
+.cell:hover:not(:disabled){background:#30478c}
+.cell.done{background:#15204a;color:transparent;cursor:default}
+
+/* scores */
+.scores{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.team{background:var(--navy);border-radius:10px;padding:8px 14px;min-width:150px;text-align:center;border:3px solid transparent}
+.team .name{font-weight:700;font-size:20px}
+.team .pts{font-size:clamp(26px,2.6vw,38px);font-weight:800;color:var(--gold)}
+.team .pts.neg{color:#ff8a8a}
+.team .adj{display:flex;gap:6px;justify-content:center;margin-top:4px}
+.team .adj button{padding:2px 10px;font-size:15px}
+
+/* clue overlay */
+.overlay{position:fixed;inset:0;overflow:auto;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vh 6vw;text-align:center;z-index:5}
+.overlay .tag{font-size:clamp(16px,1.8vw,26px);color:var(--soft);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.overlay .tag b{color:var(--gold)}
+.overlay .clue{font-size:clamp(28px,4.2vw,64px);font-weight:700;margin:3vh 0;max-width:1300px;line-height:1.2}
+.overlay .answer{font-size:clamp(28px,3.8vw,58px);font-weight:800;color:var(--gold);margin-bottom:1vh}
+.overlay .note{font-size:clamp(16px,1.6vw,24px);color:var(--soft);max-width:1100px;margin-bottom:3vh}
+.overlay .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:1vh}
+.overlay .btns button{font-size:20px;padding:10px 18px}
+.judge{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.judge .j{background:rgba(0,0,0,.25);border-radius:10px;padding:8px 12px}
+.judge .j div{font-weight:700;margin-bottom:6px}
+.judge .j button{margin:0 3px;min-width:64px}
+.judge .j.marked{outline:3px solid var(--gold)}
+.big{font-size:clamp(60px,10vw,150px)!important;color:var(--gold);font-weight:900;letter-spacing:.04em;margin:2vh 0}
+.wager{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:2vh 0}
+.wager label{display:flex;flex-direction:column;gap:6px;font-weight:700;background:rgba(0,0,0,.25);border-radius:10px;padding:10px 14px}
+.wager input{width:140px;font-size:22px;text-align:center}
+.wager select{font:inherit;font-size:20px;padding:6px;background:var(--deep);color:var(--ink);border:2px solid #3b4f8f;border-radius:6px}
+.opts{display:flex;gap:1em 2.5em;flex-wrap:wrap;justify-content:center;font-size:.75em;color:var(--soft);margin-top:.6em}
+.overlay .clue.small{font-size:clamp(24px,3vw,46px);margin:2vh 0}
+.hint{color:var(--soft);font-size:15px;margin-top:2vh}
+</style>
+</head>
+<body>
+<header>
+  <h1>★ The Big American Quiz</h1>
+  <button id="undoBtn" title="Undo the last score change">Undo</button>
+  <button id="finalBtn">Final question</button>
+  <button id="newBtn">New game</button>
+</header>
+
+<main>
+  <section id="setup" class="setup hidden">
+    <h2>Teams</h2>
+    <div id="teamInputs"></div>
+    <div class="actions">
+      <button id="addTeam">+ Team</button>
+      <button id="removeTeam">− Team</button>
+      <button id="startBtn" class="main">Start game</button>
+    </div>
+    <p class="hint">Click a number to open a question. Space shows the answer, Esc goes back to the board. One square hides a Double. Scores save automatically, so a refresh is safe.</p>
+  </section>
+
+  <section id="game" class="hidden" style="flex:1;display:flex;flex-direction:column;gap:14px;min-height:0">
+    <div id="board" class="board"></div>
+    <div id="scores" class="scores"></div>
+  </section>
+</main>
+
+<div id="overlay" class="overlay hidden"></div>
+
+<script>
+const CATEGORIES = [
+  { name: "Stereotypes: True or False?", clues: [
+    { q: "True or false?<br>Fewer than 1 in 5 Americans has a passport.",
+      a: "False", n: "About half of Americans have one." },
+    { q: "True or false?<br>On any given day, about 1 in 3 American adults eats fast food.",
+      a: "True", n: "32%, says the CDC." },
+    { q: "True or false?<br>Most Americans move far away from their parents.",
+      a: "False", n: "The typical American lives about 30 km (18 miles) from their mother." },
+    { q: "True or false?<br>US law gives every worker at least 10 days of paid vacation a year.<br><i>If false, give the real number.</i>",
+      a: "False: zero days", n: "There's no paid vacation by law. In Austria: five weeks." },
+    { q: "True or false?<br>The USA is the only country in the world that doesn't officially use the metric system.<br><i>If false, name another one.</i>",
+      a: "False: Liberia and Myanmar", n: "Either one counts. Americans measure in miles, pounds and Fahrenheit." },
+  ]},
+  { name: "Say It in American", clues: [
+    { q: "In Britain, you take the <b>lift</b>. In America, you take the ______.",
+      a: "Elevator", n: "" },
+    { q: "In Britain, you wait in a <b>queue</b>. In America, you wait in ______.",
+      a: "Line", n: "" },
+    { q: "You walk into an American building and go up one flight of stairs. Which floor are you on?",
+      a: "The second floor", n: "In America, the ground floor is the “first floor”." },
+    { q: "An American high school student says: “I'm a <b>sophomore</b>.” Which year of high school are they in?",
+      a: "The second year (10th grade)", n: "The four years: freshman, sophomore, junior, senior." },
+    { q: "The weather app in Texas says it's <b>100 degrees</b> today. About how hot is that in °C?",
+      a: "About 38 °C", n: "Give the points for anything from 35 to 40. Water freezes at 32 °F." },
+  ]},
+  { name: "Thanksgiving", clues: [
+    { q: "Thanksgiving is always on the fourth ______ of November.",
+      a: "Thursday", n: "The next day is Black Friday." },
+    { q: "Every Thanksgiving, New York has a giant parade with huge balloons, run by this department store.",
+      a: "Macy's", n: "Since 1924. The first parade had animals from the Central Park Zoo." },
+    { q: "About how many people hold the ropes of one giant parade balloon: 10, 50, or 90?",
+      a: "About 90", n: "In strong wind the balloons can't fly. This year the parade was postponed for the first time ever." },
+    { q: "This President made Thanksgiving a national holiday in 1863.",
+      a: "Abraham Lincoln", n: "He did it during the Civil War." },
+    { q: "There was no pie at the first Thanksgiving in 1621. Why?<div class=\"opts\"><span>A) Pie was against their religion</span><span>B) They had no butter, flour or sugar</span><span>C) Pie hadn't been invented</span></div>",
+      a: "B) No butter, flour or sugar", n: "There were five deer, brought by the Wampanoag." },
+  ]},
+  { name: "Guns in America", clues: [
+    { q: "Which amendment to the Constitution protects “the right of the people to keep and bear Arms”?",
+      a: "The Second Amendment", n: "Added in 1791." },
+    { q: "Civilian guns for every 100 people in the USA: about 30, about 60, or about 120?",
+      a: "About 120", n: "120.5. More guns than people." },
+    { q: "And in Austria? Civilian guns for every 100 people: about 5, about 15, or about 30?",
+      a: "About 30", n: "One of the highest in Europe: hunting and sport shooting." },
+    { q: "In how many US states can you carry a gun in public with no permit: about 10, about 20, or about 30?",
+      a: "About 30", n: "29 states have “permitless carry”." },
+    { q: "After the Graz school shooting in 2025, Austria raised the minimum age to buy a handgun. To what age?",
+      a: "25", n: "Austria also added a psychological test and a 4-week waiting period for a first gun." },
+  ]},
+  { name: "American Trivia", clues: [
+    { q: "How many stripes are on the US flag?",
+      a: "13", n: "One for each of the 13 original colonies. (And 50 stars, one for each state.)" },
+    { q: "The biggest US state by area.",
+      a: "Alaska", n: "More than twice the size of Texas." },
+    { q: "In this year, the USA declared its independence.",
+      a: "1776", n: "So 2026 was America's 250th birthday." },
+    { q: "Name two of the four presidents carved into Mount Rushmore.",
+      a: "Washington, Jefferson, Theodore Roosevelt, Lincoln", n: "Any two count." },
+    { q: "The only US state whose name has just one syllable.",
+      a: "Maine", n: "" },
+  ]},
+];
+
+const FINAL = {
+  cat: "Thanksgiving",
+  q: "Between Thanksgiving and New Year, how much weight does the average American gain?<div class=\"opts\"><span>A) less than half a kilo</span><span>B) about 2 kilos</span><span>C) about 5 kilos</span></div>",
+  a: "A) less than half a kilo",
+  n: "0.37 kg on average. The catch: most people never lose it again.",
+};
+
+const VALUES = [100, 200, 300, 400, 500];
+const KEY = "bigAmericanQuiz.v1";
+const $ = id => document.getElementById(id);
+
+let S = load() || { phase: "setup", teams: ["Team 1", "Team 2", "Team 3", "Team 4"].map(n => ({ name: n, score: 0 })), done: [], double: null, history: [], finalDone: false };
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+const key = (c, r) => c + "-" + r;
+
+function addScore(t, d) {
+  if (!d) return;
+  S.teams[t].score += d;
+  S.history.push({ t, d });
+  save(); renderScores();
+}
+function undo() {
+  const h = S.history.pop();
+  if (!h) return;
+  S.teams[h.t].score -= h.d;
+  save(); renderScores();
+}
+
+/* ---------- setup ---------- */
+function renderSetup() {
+  $("setup").classList.remove("hidden");
+  $("game").classList.add("hidden");
+  $("teamInputs").innerHTML = S.teams.map((t, i) =>
+    `<div class="row"><input type="text" data-i="${i}" value="${esc(t.name)}" aria-label="Team ${i + 1} name"></div>`).join("");
+  $("teamInputs").querySelectorAll("input").forEach(inp =>
+    inp.oninput = () => { S.teams[inp.dataset.i].name = inp.value; save(); });
+}
+$("addTeam").onclick = () => { if (S.teams.length < 8) { S.teams.push({ name: "Team " + (S.teams.length + 1), score: 0 }); save(); renderSetup(); } };
+$("removeTeam").onclick = () => { if (S.teams.length > 1) { S.teams.pop(); save(); renderSetup(); } };
+$("startBtn").onclick = () => {
+  S.teams.forEach((t, i) => { t.name = t.name.trim() || "Team " + (i + 1); });
+  // the Double hides in a random 300-500 square
+  S.double = key(Math.floor(Math.random() * 5), 2 + Math.floor(Math.random() * 3));
+  S.phase = "board"; save(); render();
+};
+$("newBtn").onclick = () => {
+  if (S.phase !== "setup" && !confirm("Start a new game? All scores will be cleared.")) return;
+  S = { phase: "setup", teams: S.teams.map(t => ({ name: t.name, score: 0 })), done: [], double: null, history: [], finalDone: false };
+  save(); closeOverlay(); render();
+};
+$("undoBtn").onclick = undo;
+$("finalBtn").onclick = () => { if (S.phase === "board") openFinal(); };
+
+/* ---------- board ---------- */
+function renderBoard() {
+  $("setup").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  let h = CATEGORIES.map(c => `<div class="cat">${c.name}</div>`).join("");
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+    const done = S.done.includes(key(c, r));
+    h += `<button class="cell${done ? " done" : ""}" data-c="${c}" data-r="${r}" ${done ? "disabled" : ""} aria-label="${CATEGORIES[c].name} for ${VALUES[r]}">${VALUES[r]}</button>`;
+  }
+  $("board").innerHTML = h;
+  $("board").querySelectorAll(".cell:not(.done)").forEach(b => b.onclick = () => openClue(+b.dataset.c, +b.dataset.r));
+  renderScores();
+}
+function renderScores() {
+  $("scores").innerHTML = S.teams.map((t, i) => `
+    <div class="team">
+      <div class="name">${esc(t.name)}</div>
+      <div class="pts${t.score < 0 ? " neg" : ""}">${t.score}</div>
+      <div class="adj"><button data-t="${i}" data-d="-100" aria-label="${esc(t.name)} minus 100">−100</button><button data-t="${i}" data-d="100" aria-label="${esc(t.name)} plus 100">+100</button></div>
+    </div>`).join("");
+  $("scores").querySelectorAll("button").forEach(b => b.onclick = () => addScore(+b.dataset.t, +b.dataset.d));
+}
+
+/* ---------- clue ---------- */
+let ov = null; // current overlay state
+
+function openClue(c, r) {
+  const clue = CATEGORIES[c].clues[r];
+  ov = { type: "clue", c, r, clue, value: VALUES[r], shown: false, marks: {} };
+  if (S.double === key(c, r)) { ov.type = "double"; ov.stage = "wager"; }
+  drawOverlay();
+}
+
+function drawOverlay() {
+  const o = $("overlay");
+  o.classList.remove("hidden");
+  if (ov.type === "double" && ov.stage === "wager") {
+    const max = Math.max(500, ...S.teams.map(t => t.score));
+    o.innerHTML = `
+      <div class="tag">${CATEGORIES[ov.c].name}</div>
+      <div class="big">DOUBLE!</div>
+      <div class="wager">
+        <label>Team <select id="dTeam">${S.teams.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join("")}</select></label>
+        <label>Bet (up to ${max}) <input id="dBet" type="number" min="0" max="${max}" step="100" value="${ov.value}"></label>
+      </div>
+      <div class="btns"><button class="main" id="dGo">Show question</button></div>`;
+    $("dGo").onclick = () => {
+      ov.team = +$("dTeam").value;
+      ov.value = Math.max(0, Math.min(max, Math.round(+$("dBet").value || 0)));
+      ov.stage = "clue"; drawOverlay();
+    };
+    return;
+  }
+  const isFinal = ov.type === "final";
+  const cat = isFinal ? "Final question · " + FINAL.cat : CATEGORIES[ov.c].name;
+  const valueTag = isFinal ? "" : ov.type === "double" ? ` · <b>${esc(S.teams[ov.team].name)} bets ${ov.value}</b>` : ` · <b>${ov.value}</b>`;
+  let h = `<div class="tag">${cat}${valueTag}</div><div class="clue${ov.shown ? " small" : ""}">${ov.clue.q}</div>`;
+  if (!ov.shown) {
+    h += `<div class="btns"><button class="main" id="show">Show answer (Space)</button><button id="back">Back to board (Esc)</button></div>`;
+  } else {
+    h += `<div class="answer">${ov.clue.a}</div>${ov.clue.n ? `<div class="note">${ov.clue.n}</div>` : ""}`;
+    const teams = ov.type === "double" ? [ov.team] : S.teams.map((_, i) => i);
+    h += `<div class="judge">${teams.map(i => {
+      const bet = isFinal ? ov.bets[i] : ov.value;
+      return `<div class="j${ov.marks[i] !== undefined ? " marked" : ""}"><div>${esc(S.teams[i].name)}${isFinal ? ` (${bet})` : ""}</div>
+        <button class="ok" data-t="${i}" data-s="1" aria-label="${esc(S.teams[i].name)} right">✓ +${bet}</button>
+        <button class="no" data-t="${i}" data-s="-1" aria-label="${esc(S.teams[i].name)} wrong">✗ −${bet}</button></div>`;
+    }).join("")}</div>
+    <div class="btns" style="margin-top:3vh"><button class="main" id="done">Back to board (Esc)</button></div>`;
+  }
+  o.innerHTML = h;
+  if (!ov.shown) {
+    $("show").onclick = showAnswer;
+    $("back").onclick = closeOverlay;
+  } else {
+    o.querySelectorAll(".judge button").forEach(b => b.onclick = () => mark(+b.dataset.t, +b.dataset.s));
+    $("done").onclick = finishClue;
+  }
+}
+function showAnswer() { ov.shown = true; drawOverlay(); }
+function mark(t, sign) {
+  const bet = ov.type === "final" ? ov.bets[t] : ov.value;
+  const prev = ov.marks[t];
+  if (prev === sign) return; // already marked that way
+  if (prev !== undefined) addScore(t, -prev * bet); // switching ✓↔✗ reverses the first mark
+  ov.marks[t] = sign;
+  addScore(t, sign * bet);
+  drawOverlay();
+}
+function finishClue() {
+  if (ov.type === "final") S.finalDone = true;
+  else if (!S.done.includes(key(ov.c, ov.r))) S.done.push(key(ov.c, ov.r));
+  save(); closeOverlay(); renderBoard();
+}
+function closeOverlay() {
+  // closing after the answer was shown counts the square as played
+  if (ov && ov.shown && ov.type !== "final" && !S.done.includes(key(ov.c, ov.r))) { S.done.push(key(ov.c, ov.r)); save(); renderBoard(); }
+  ov = null;
+  $("overlay").classList.add("hidden");
+  $("overlay").innerHTML = "";
+}
+
+/* ---------- final ---------- */
+function openFinal() {
+  ov = { type: "final", clue: FINAL, shown: false, marks: {}, bets: {} };
+  const o = $("overlay");
+  o.classList.remove("hidden");
+  o.innerHTML = `
+    <div class="tag">Final question</div>
+    <div class="big" style="font-size:clamp(48px,7vw,110px)!important">${FINAL.cat}</div>
+    <p class="note">Each team writes down a bet, from 0 up to its score.</p>
+    <div class="wager">${S.teams.map((t, i) =>
+      `<label>${esc(t.name)} <span style="color:var(--gold)">(has ${t.score})</span><input type="number" min="0" step="100" data-t="${i}" value="0"></label>`).join("")}</div>
+    <div class="btns"><button class="main" id="fGo">Show question</button><button id="back">Back to board (Esc)</button></div>`;
+  $("back").onclick = closeOverlay;
+  $("fGo").onclick = () => {
+    o.querySelectorAll(".wager input").forEach(inp => {
+      const t = +inp.dataset.t;
+      ov.bets[t] = Math.max(0, Math.min(Math.max(0, S.teams[t].score), Math.round(+inp.value || 0)));
+    });
+    drawOverlay();
+  };
+}
+
+/* ---------- keys ---------- */
+document.addEventListener("keydown", e => {
+  if (!ov || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.key === " " && !ov.shown && (ov.type !== "double" || ov.stage === "clue") && !(ov.type === "final" && !Object.keys(ov.bets).length)) { e.preventDefault(); showAnswer(); }
+  else if (e.key === "Escape") { if (ov.shown) finishClue(); else closeOverlay(); }
+});
+
+function esc(s) { return String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]); }
+function render() { if (S.phase === "setup") renderSetup(); else renderBoard(); }
+render();
+</script>
+</body>
+</html>

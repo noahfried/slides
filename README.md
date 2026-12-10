@@ -3,6 +3,7 @@
 Interactive:
 
 - [Blackjack simulator (opens in the browser)](https://noahfried.github.io/slides/blackjack/)
+- [The Big American Quiz: quiz board game (opens in the browser)](https://noahfried.github.io/slides/quiz_board/)
 
 Slides:
 
