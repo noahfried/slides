@@ -99,6 +99,42 @@ main{flex:1;display:flex;flex-direction:column;padding:14px;gap:14px;min-height:
 
 <script>
 const CATEGORIES = [
+  { name: "Life in America", clues: [
+    { q: "At this age, most Americans can drive a car alone.",
+      a: "16", n: "Outside a few big cities, there's no life without a car." },
+    { q: "What type of vehicle is the best-seller in the USA?",
+      a: "A pickup truck", n: "The Ford F-Series has been number one for 44 years in a row." },
+    { q: "The world's first national park opened in the USA in 1872. Name it.",
+      a: "Yellowstone", n: "Today the USA has 63 national parks. Austria has 6." },
+    { q: "Joey Chestnut won the 2026 Fourth of July hot dog contest. How many did he eat in 10 minutes?<br><i>You must be within 10.</i>",
+      a: "66 hot dogs", n: "Accept 56 to 76. His record is 76." },
+    { q: "About 43 million Americans have student loans. How much does the average borrower owe?<br><i>You must be within $10,000.</i>",
+      a: "About $40,000", n: "Accept $30,000 to $50,000. In Austria: €26.20 per semester." },
+  ]},
+  { name: "The Midterms", clues: [
+    { q: "California has about 39 million people. Alaska has 740,000. How many senators does each state get?",
+      a: "Two each", n: "100 senators in total. Seats in the House depend on population." },
+    { q: "Why are they called “midterms”? They come in the middle of ______.",
+      a: "The President's four-year term", n: "The President is not on the ballot." },
+    { q: "There were 20 midterms from 1946 to 2022. In how many did the President's party lose House seats: 8, 13, or 18?",
+      a: "18", n: "And it happened again in 2026." },
+    { q: "States draw their own voting districts. What's the word for drawing them to help one party?",
+      a: "Gerrymandering", n: "In 2025, Texas did it for the Republicans and California for the Democrats." },
+    { q: "A candidate's TV ad for Congress must include a famous sentence: “I'm [name], and ______.” Finish it.",
+      a: "“I approve this message.”", n: "You need the exact words." },
+  ]},
+  { name: "Cultural Differences", clues: [
+    { q: "In Austria, you can buy beer at 16. How old must you be in the USA?",
+      a: "21", n: "" },
+    { q: "Austria has many Catholic public holidays. The USA has only one religious federal holiday. Which one?",
+      a: "Christmas", n: "The USA separates church and state more strictly than Austria." },
+    { q: "Around 90% of Austrian adults drink alcohol. What about Americans: 54%, 69%, or 84%?",
+      a: "54%", n: "Tied for a record low (Gallup, 2026). In the 1970s it was 71%." },
+    { q: "Americans used to salute the flag with the right arm stretched out. In 1942 they changed to a hand over the heart. Why?",
+      a: "It looked like the Nazi salute", n: "The old one was called the “Bellamy salute”." },
+    { q: "In 1954, during the Cold War, two words were added to the Pledge of Allegiance. Which two?",
+      a: "“under God”", n: "To set America apart from the “godless” Soviet Union." },
+  ]},
   { name: "Stereotypes: True or False?", clues: [
     { q: "True or false?<br>Fewer than 1 in 5 Americans has a passport.",
       a: "False", n: "About half of Americans have one." },
@@ -123,42 +159,6 @@ const CATEGORIES = [
     { q: "The weather app in Texas says it's <b>100 degrees</b> today. About how hot is that in °C?",
       a: "About 38 °C", n: "Give the points for anything from 35 to 40. Water freezes at 32 °F." },
   ]},
-  { name: "Thanksgiving", clues: [
-    { q: "Thanksgiving is always on the fourth ______ of November.",
-      a: "Thursday", n: "The next day is Black Friday." },
-    { q: "Every Thanksgiving, New York has a giant parade with huge balloons, run by this department store.",
-      a: "Macy's", n: "Since 1924. The first parade had animals from the Central Park Zoo." },
-    { q: "About how many people hold the ropes of one giant parade balloon: 10, 50, or 90?",
-      a: "About 90", n: "In strong wind the balloons can't fly. This year the parade was postponed for the first time ever." },
-    { q: "This President made Thanksgiving a national holiday in 1863.",
-      a: "Abraham Lincoln", n: "He did it during the Civil War." },
-    { q: "There was no pie at the first Thanksgiving in 1621. Why?<div class=\"opts\"><span>A) Pie was against their religion</span><span>B) They had no butter, flour or sugar</span><span>C) Pie hadn't been invented</span></div>",
-      a: "B) No butter, flour or sugar", n: "There were five deer, brought by the Wampanoag." },
-  ]},
-  { name: "Guns in America", clues: [
-    { q: "Which amendment to the Constitution protects “the right of the people to keep and bear Arms”?",
-      a: "The Second Amendment", n: "Added in 1791." },
-    { q: "Civilian guns for every 100 people in the USA: about 30, about 60, or about 120?",
-      a: "About 120", n: "120.5. More guns than people." },
-    { q: "And in Austria? Civilian guns for every 100 people: about 5, about 15, or about 30?",
-      a: "About 30", n: "One of the highest in Europe: hunting and sport shooting." },
-    { q: "In how many US states can you carry a gun in public with no permit: about 10, about 20, or about 30?",
-      a: "About 30", n: "29 states have “permitless carry”." },
-    { q: "After the Graz school shooting in 2025, Austria raised the minimum age to buy a handgun. To what age?",
-      a: "25", n: "Austria also added a psychological test and a 4-week waiting period for a first gun." },
-  ]},
-  { name: "American Trivia", clues: [
-    { q: "How many stripes are on the US flag?",
-      a: "13", n: "One for each of the 13 original colonies. (And 50 stars, one for each state.)" },
-    { q: "The biggest US state by area.",
-      a: "Alaska", n: "More than twice the size of Texas." },
-    { q: "In this year, the USA declared its independence.",
-      a: "1776", n: "So 2026 was America's 250th birthday." },
-    { q: "Name two of the four presidents carved into Mount Rushmore.",
-      a: "Washington, Jefferson, Theodore Roosevelt, Lincoln", n: "Any two count." },
-    { q: "The only US state whose name has just one syllable.",
-      a: "Maine", n: "" },
-  ]},
 ];
 
 const FINAL = {
@@ -169,7 +169,7 @@ const FINAL = {
 };
 
 const VALUES = [100, 200, 300, 400, 500];
-const KEY = "bigAmericanQuiz.v1";
+const KEY = "bigAmericanQuiz.v2";
 const $ = id => document.getElementById(id);
 
 let S = load() || { phase: "setup", teams: ["Team 1", "Team 2", "Team 3", "Team 4"].map(n => ({ name: n, score: 0 })), done: [], double: null, history: [], finalDone: false };
