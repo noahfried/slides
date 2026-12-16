@@ -2,6 +2,10 @@
 
 **The points are invented.** No one was actually surveyed, so treat them as game points, not facts about Americans.
 
+## Explaining the game
+
+Show `family_feud.pdf` first (14 slides, about 3 minutes): the rules, then an example round one step at a time. Team 1 says "Draw" (24), Team 2 beats it with the top answer (35) and plays, gets three strikes, and Team 1 steals all 90 points. Before each step, ask the class what happens next. The example question isn't in the game.
+
 ## Running the board
 
 Open `index.html` by double-clicking it (works offline) or go to https://noahfried.github.io/slides/family_feud/. Turn the volume on for the ding and the buzzer.
@@ -18,7 +22,6 @@ Open `index.html` by double-clicking it (works offline) or go to https://noahfri
 - **Give the points before you reveal the leftover answers.** The team gets whatever is on the board when you click it. Click the team again to undo.
 - Double points are added for you. Scores are saved, so a refresh is safe.
 - To change a question, edit the list at the top of `index.html`.
-- `family_feud.pdf` is the older slide version, only useful as a backup.
 
 ## Setup (50 minutes)
 
