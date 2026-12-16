@@ -1,0 +1,180 @@
+% Family Feud
+% Compile with: latexmk -pdf family_feud.tex
+%
+% HOW THE BOARD WORKS
+% Click a tile to reveal that answer; click it again to hide it.
+% "Next" (bottom right) goes to the next round.
+% Arrow keys also work: they reveal answers from number 5 up to number 1.
+% To do this, the PDF has a page for every combination of open tiles. The odd
+% ones sit after the "Game over" slide; you never need to look at them.
+%
+% TO CHANGE A QUESTION: edit the \question lines in "Questions" below.
+% Each one needs exactly 5 answers, written Answer/Points.
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{etoolbox}
+\usepackage{tikz}
+
+% ---------- Colors ----------
+\definecolor{navy}{HTML}{1C2541}
+\definecolor{oldred}{HTML}{B22234}
+\definecolor{ink}{HTML}{2B2B2B}
+\definecolor{muted}{HTML}{8A8F98}
+\definecolor{paper}{HTML}{FFFFFF}
+
+% ---------- Minimal theme ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{alerted text}{fg=oldred}
+\setbeamerfont{frametitle}{size=\Large, series=\bfseries}
+\setbeamertemplate{itemize item}{\color{oldred}\textbullet}
+\setbeamersize{text margin left=1.1cm, text margin right=1.1cm}
+\hypersetup{colorlinks=true, linkcolor=navy, pdfview=Fit, pdfstartview=Fit}
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.5cm}%
+  \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par
+  \vspace{0.15cm}{\color{navy!15}\rule{\textwidth}{0.4pt}}\par}
+\setbeamertemplate{footline}{}
+
+% ---------- Board ----------
+% One tile: \tile{round}{state}{position}{answer}{points}
+% A state is the sum of the open tiles: tile 1 = 1, 2 = 2, 3 = 4, 4 = 8, 5 = 16.
+\newcommand{\tile}[5]{%
+  \pgfmathtruncatemacro{\bit}{2^(#3-1)}%
+  \pgfmathtruncatemacro{\isopen}{mod(int(#2/\bit),2)}%
+  \pgfmathsetmacro{\y}{-1.2*#3}%
+  \ifnum\isopen=1
+    \pgfmathtruncatemacro{\target}{#2-\bit}%
+    \fill[navy!7, rounded corners=3pt] (0,\y) rectangle (13.6,\y+1.05);
+    \fill[oldred, rounded corners=3pt] (11.9,\y) rectangle (13.6,\y+1.05);
+    \node[anchor=west, font=\Large\bfseries, text=navy] at (0.35,\y+0.525) {\strut #4};
+    \node[font=\Large\bfseries, text=white] at (12.75,\y+0.525) {\strut #5};
+  \else
+    \pgfmathtruncatemacro{\target}{#2+\bit}%
+    \fill[navy, rounded corners=3pt] (0,\y) rectangle (13.6,\y+1.05);
+    \node[font=\Large\bfseries, text=white] at (6.8,\y+0.525) {\strut #3};
+  \fi
+  \node[anchor=south west, inner sep=0pt, outer sep=0pt] at (0,\y)
+    {\hyperlink{r#1s\target}{\phantom{\rule{13.6cm}{1.05cm}}}};}
+
+\newcounter{round}
+\newcommand{\board}[2]{% \board{round}{state}
+  \begin{frame}{\csname qtext#1\endcsname}
+    \hypertarget{r#1s#2}{}%
+    \pgfmathtruncatemacro{\nextround}{#1+1}%
+    \vspace{-0.18cm}\centering
+    \begin{tikzpicture}
+      \edef\answers{\csname qans#1\endcsname}
+      \foreach \ans/\pts [count=\n] in \answers {\tile{#1}{#2}{\n}{\ans}{\pts}}
+    \end{tikzpicture}\par
+    \vspace{0.12cm}\raggedleft
+    \hyperlink{round\nextround}{\small\color{muted}Next $\triangleright$}
+  \end{frame}}
+
+% \question[note]{Question}{Answer/Points, ... (5 of them)}
+\newcommand{\hiddenboards}{}
+\newcommand{\question}[3][]{%
+  \stepcounter{round}%
+  \csgdef{qtext\theround}{#2}\csgdef{qans\theround}{#3}%
+  \begin{frame}[plain]
+    \hypertarget{round\theround}{}\centering
+    {\fontsize{34}{38}\selectfont\bfseries\color{navy}Round \theround}\\[0.5em]
+    {\color{oldred}\rule{1.5cm}{0.8pt}}%
+    \ifstrempty{#1}{}{\\[0.7em]{\Large\bfseries\color{oldred}#1}}
+  \end{frame}
+  \edef\thisround{\theround}%
+  \forcsvlist{\expandafter\board\expandafter{\thisround}}{0,16,24,28,30,31}%
+  \xappto\hiddenboards{\noexpand\forcsvlist{\noexpand\board{\theround}}%
+    {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20,21,22,23,25,26,27,29}}}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \centering
+  {\fontsize{46}{52}\selectfont\bfseries\color{navy}Family Feud}\\[0.4em]
+  {\color{oldred}\rule{3cm}{1.5pt}}
+\end{frame}
+
+\begin{frame}{How to play}
+  \large
+  \begin{itemize}\setlength{\itemsep}{0.9em}
+    \item Two players \alert{face off}
+    \item Best answer: your team plays
+    \item Guess all five answers
+    \item \alert{Three strikes}: other team steals
+    \item Most points wins
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+% Questions
+% =====================================================================
+\question{Name something Americans put ketchup on.}
+  {French fries/38, Hamburgers/26, Hot dogs/19, Eggs/9, Meatloaf/4}
+
+\question{Name a reason students are late for school.}
+  {Overslept/41, Bus or train was late/25, Traffic/14, Forgot something at home/10, Bad weather/6}
+
+\question{Name a food you'd see at Thanksgiving dinner.}
+  {Turkey/44, Stuffing/19, Mashed potatoes/15, Pumpkin pie/12, Cranberry sauce/7}
+
+\question{Name something you see in American high school movies.}
+  {Cheerleaders/30, Football players/24, Prom/20, Lockers/14, Yellow school buses/9}
+
+\question{Name something parents always tell teenagers to do.}
+  {Clean your room/34, Do your homework/27, Get off your phone/20, Go to bed/10, Help with the dishes/6}
+
+\question{Name something Americans associate with Austria.}
+  {The Sound of Music/29, The Alps/24, Mozart/19, Arnold Schwarzenegger/15, Kangaroos/8}
+
+\question[Double points]{Name something New Yorkers complain about.}
+  {Rent/32, The subway/26, Tourists/17, Rats/13, Traffic/9}
+
+\question[Double points]{Name something annoying people do on a plane.}
+  {Recline their seat/31, Talk too much/22, Take off their shoes/19, Snore/14, Hog the armrest/10}
+
+% =====================================================================
+% Fast Money
+% =====================================================================
+\begin{frame}[plain]
+  \hypertarget{round\the\numexpr\value{round}+1\relax}{}\centering
+  {\fontsize{34}{38}\selectfont\bfseries\color{navy}Fast Money}\\[0.5em]
+  {\color{oldred}\rule{1.5cm}{0.8pt}}
+\end{frame}
+
+\begin{frame}{Fast Money}
+  \large
+  \begin{itemize}\setlength{\itemsep}{0.9em}
+    \item Two players, one \alert{leaves}
+    \item Five questions, 20 seconds
+    \item Second player: 25 seconds
+    \item No repeated answers
+    \item \alert{150 points} wins
+  \end{itemize}
+\end{frame}
+
+\newcommand{\fastrow}[3]{{\large #1\hfill{\bfseries\color{navy}#2}\quad
+  \makebox[0.8cm][r]{\bfseries\color{oldred}#3}\par}\vspace{0.62cm}}
+\begin{frame}{Top answers}
+  \vspace{0.2cm}
+  \fastrow{A U.S. city tourists visit}{New York}{45}\pause
+  \fastrow{A pizza topping}{Pepperoni}{43}\pause
+  \fastrow{A sport Americans love}{Football}{42}\pause
+  \fastrow{Something you take to the beach}{Towel}{36}\pause
+  \fastrow{An animal people are afraid of}{Snake}{34}
+\end{frame}
+
+\begin{frame}[plain]
+  \centering
+  {\fontsize{34}{38}\selectfont\bfseries\color{navy}Game over}\\[0.5em]
+  {\color{oldred}\rule{1.5cm}{0.8pt}}
+\end{frame}
+
+% Extra board pages that the clickable tiles jump to. Keep this last.
+\hiddenboards
+
+\end{document}
