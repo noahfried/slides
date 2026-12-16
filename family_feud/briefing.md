@@ -31,10 +31,10 @@ Open `index.html` by double-clicking it (works offline) or go to https://noahfri
 
 ## Rules
 
-1. **Face-off:** one player from each team comes up. Read the question. The first to hit the desk answers, then the other player does. The higher answer on the board wins the round for their team.
-2. The winning team takes turns guessing, one player at a time.
+1. **Face-off:** one player from each team comes up. Read the question. The first to hit the desk answers, then the other player does. Whoever gives the answer worth more points wins the face-off, so **their team gets to play the round**. They haven't won any points yet. If neither answer is on the board, the next two players try. Wrong answers here aren't strikes.
+2. That team takes turns guessing, one player at a time. They keep going until they find all five answers or get three strikes. If they find all five, they get all the points.
 3. A wrong answer, or no answer after about 5 seconds, is a **strike**.
-4. After **three strikes**, the other team confers and gives one answer. If it's on the board, they **steal** all the points revealed so far. If not, the first team keeps them.
+4. After **three strikes**, the other team confers and gives one answer. If it's on the board, they **steal** all the points revealed so far. If not, the team that was playing keeps them.
 5. Click the winning team to give it the points, **then** reveal whatever is left.
 
 Rounds 7 and 8 are worth **double points**.
