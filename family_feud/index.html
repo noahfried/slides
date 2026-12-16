@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Feud</title>
+<script>
+/* ===== EDIT QUESTIONS HERE =====
+   Each answer is ["Answer", points], highest first. double:true doubles the round. */
+const ROUNDS = [
+  {q:"Name something Americans put ketchup on.",
+   a:[["French fries",38],["Hamburgers",26],["Hot dogs",19],["Eggs",9],["Meatloaf",4]]},
+  {q:"Name a reason students are late for school.",
+   a:[["Overslept",41],["Bus or train was late",25],["Traffic",14],["Forgot something at home",10],["Bad weather",6]]},
+  {q:"Name a food you'd see at Thanksgiving dinner.",
+   a:[["Turkey",44],["Stuffing",19],["Mashed potatoes",15],["Pumpkin pie",12],["Cranberry sauce",7]]},
+  {q:"Name something you see in American high school movies.",
+   a:[["Cheerleaders",30],["Football players",24],["Prom",20],["Lockers",14],["Yellow school buses",9]]},
+  {q:"Name something parents always tell teenagers to do.",
+   a:[["Clean your room",34],["Do your homework",27],["Get off your phone",20],["Go to bed",10],["Help with the dishes",6]]},
+  {q:"Name something Americans associate with Austria.",
+   a:[["The Sound of Music",29],["The Alps",24],["Mozart",19],["Arnold Schwarzenegger",15],["Kangaroos",8]]},
+  {q:"Name something New Yorkers complain about.", double:true,
+   a:[["Rent",32],["The subway",26],["Tourists",17],["Rats",13],["Traffic",9]]},
+  {q:"Name something annoying people do on a plane.", double:true,
+   a:[["Recline their seat",31],["Talk too much",22],["Take off their shoes",19],["Snore",14],["Hog the armrest",10]]},
+];
+/* Fast Money: [question, top answer, points] */
+const FAST = [
+  ["A U.S. city tourists visit","New York",45],
+  ["A pizza topping","Pepperoni",43],
+  ["A sport Americans love","Football",42],
+  ["Something you take to the beach","Towel",36],
+  ["An animal people are afraid of","Snake",34],
+];
+</script>
+<style>
+:root{--navy:#1b2a5c;--navy2:#24376f;--deep:#101a3d;--red:#c8102e;--gold:#f4c542;--ink:#fff;--soft:#c9d3f0}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:18px/1.3 "Helvetica Neue",Arial,system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--navy);border-bottom:4px solid var(--red)}
+h1{font-size:24px;margin:0;margin-right:auto}
+h1 span{color:var(--gold)}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--navy2);border:2px solid #3b4f8f;border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--gold)}
+button:disabled{opacity:.35;cursor:default}
+button.main{background:var(--gold);color:#221a00;border-color:var(--gold)}
+button.no{background:var(--red);border-color:var(--red)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{font:inherit;color:var(--ink);background:var(--deep);border:2px solid #3b4f8f;border-radius:6px;padding:8px}
+.hidden{display:none!important}
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.6vh;padding:1.8vh 18px;width:100%;max-width:1300px;margin:0 auto}
+
+#game{display:contents}
+.setup{max-width:520px;margin:8vh auto;background:var(--navy);border-radius:14px;padding:26px 30px;width:100%}
+.setup h2{margin:0 0 12px}
+.setup input{display:block;width:100%;margin:8px 0}
+.setup .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+
+.top{display:flex;align-items:center;justify-content:center;min-height:11vh;text-align:center}
+#question{font-size:clamp(24px,3.4vw,50px);font-weight:800;line-height:1.15}
+#showQ{font-size:clamp(20px,2.2vw,32px);padding:10px 28px}
+
+.tiles{flex:1;min-height:0;display:grid;grid-auto-rows:1fr;gap:1.2vh}
+.tile{display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;background:var(--navy2);border-radius:10px;font-size:clamp(20px,3vw,44px);font-weight:800;min-height:44px;width:100%}
+.tile .num{color:var(--gold)}
+.tile.open{background:#fff;color:var(--navy);border-color:#fff;justify-content:space-between}
+.tile .txt{flex:1;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 24px;text-align:left;line-height:1.05}
+.tile .sub{font-size:.65em;font-weight:400;color:#56618a}
+.tile .pts{align-self:stretch;display:flex;align-items:center;justify-content:center;min-width:3em;background:var(--red);color:#fff}
+@media (prefers-reduced-motion:no-preference){.tile.open{animation:flip .3s ease-out}}
+@keyframes flip{from{transform:rotateX(80deg)}to{transform:none}}
+
+.bar{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.bar .bank{font-size:24px;font-weight:700;color:var(--soft)}
+.bar .bank b{color:var(--gold);font-size:34px;margin-left:6px}
+.x{font-size:30px;line-height:1;padding:8px 14px;color:#4b5c97;background:transparent}
+.x.on{background:var(--red);border-color:var(--red);color:#fff}
+.teams{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.team{min-width:170px;border-width:3px;background:var(--navy);padding:6px 16px;border-radius:10px}
+.team .name{display:block;font-size:20px}
+.team .score{display:block;font-size:36px;font-weight:800;color:var(--gold);line-height:1.1}
+.team.won{border-color:var(--gold)}
+.hint{color:var(--soft);font-size:15px;margin:0;text-align:center}
+#clock{font-size:56px;font-weight:800;min-width:2.2em;text-align:center;color:var(--gold);font-variant-numeric:tabular-nums}
+#clock.end{color:#ff7b7b}
+#flash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:40vh;font-weight:900;color:var(--red);pointer-events:none;text-shadow:0 0 30px #000;z-index:5;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<header>
+  <h1>Family Feud <span id="where"></span></h1>
+  <button id="prev">Back</button>
+  <button id="next">Next</button>
+  <button id="newGame">New game</button>
+</header>
+<main>
+  <section id="setup" class="setup">
+    <h2>Teams</h2>
+    <div id="names"></div>
+    <div class="actions">
+      <button id="add">+ Team</button>
+      <button id="remove">− Team</button>
+      <button id="start" class="main">Start game</button>
+    </div>
+  </section>
+
+  <div id="game" class="hidden">
+    <div class="top"><button id="showQ" class="main">Show question</button><div id="question"></div></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="bar" id="roundBar">
+      <span class="bank" id="bank"></span>
+      <button class="no" id="strike">Strike</button>
+      <span id="xs"></span>
+    </div>
+    <div class="bar" id="fastBar">
+      <button data-sec="20">Player 1: 20 s</button>
+      <button data-sec="25">Player 2: 25 s</button>
+      <div id="clock">20</div>
+    </div>
+    <div class="teams" id="teams"></div>
+    <p class="hint" id="hint"></p>
+  </div>
+</main>
+<div id="flash" class="hidden"></div>
+
+<script>
+const $=id=>document.getElementById(id), KEY="family_feud_v1", LAST=ROUNDS.length;
+let S=null, names=["Team 1","Team 2"], timer=null, flashT=null, audio=null;
+
+const fresh=teams=>({teams,page:0,
+  open:[...ROUNDS.map(r=>r.a.map(()=>false)),FAST.map(()=>false)],
+  shown:ROUNDS.map(()=>false), strikes:ROUNDS.map(()=>0), award:ROUNDS.map(()=>null)});
+function save(){try{S?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));
+  if(s&&s.open.length===LAST+1&&s.open.every((o,i)=>o.length===(i<LAST?ROUNDS[i].a.length:FAST.length)))S=s}catch(e){}}
+
+const bank=p=>ROUNDS[p].a.reduce((t,[,pts],i)=>t+(S.open[p][i]?pts:0),0)*(ROUNDS[p].double?2:1);
+const score=t=>S.award.reduce((sum,a)=>sum+(a&&a.team===t?a.pts:0),0);
+
+function tone(freqs,type,len,vol){try{
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+  freqs.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.12;
+    o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+    o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len)})}catch(e){}}
+const ding=()=>tone([880,1320],"sine",.5,.3), buzz=()=>tone([140],"sawtooth",.7,.3);
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+
+function drawNames(){const box=$("names");box.replaceChildren(...names.map((n,i)=>{
+  const f=el("input");f.value=n;f.maxLength=20;f.setAttribute("aria-label","Name of team "+(i+1));
+  f.oninput=()=>names[i]=f.value;return f}));
+  $("add").disabled=names.length>=4;$("remove").disabled=names.length<=2}
+
+function draw(flipped){
+  const on=!!S;
+  $("setup").classList.toggle("hidden",on);$("game").classList.toggle("hidden",!on);
+  for(const b of ["prev","next","newGame"])$(b).classList.toggle("hidden",!on);
+  if(!on){$("where").textContent="";drawNames();return}
+  const p=S.page, fast=p===LAST, r=ROUNDS[p];
+  $("where").textContent=fast?"· Fast Money":`· Round ${p+1}${r.double?" · Double points":""}`;
+  $("prev").disabled=p===0;$("next").disabled=fast;
+  $("showQ").classList.toggle("hidden",fast||S.shown[p]);
+  $("question").textContent=fast?"Top answers":S.shown[p]?r.q:"";
+  $("tiles").replaceChildren(...S.open[p].map((open,i)=>{
+    const b=el("button","tile"+(open?" open":""));
+    if(open&&i!==flipped)b.style.animation="none";
+    if(open){const t=el("span","txt");
+      if(fast)t.append(el("span","sub",FAST[i][0]));
+      t.append(el("span","",fast?FAST[i][1]:r.a[i][0]));
+      b.append(t,el("span","pts",fast?FAST[i][2]:r.a[i][1]));
+    }else{b.append(el("span","num",i+1));b.setAttribute("aria-label","Reveal answer "+(i+1))}
+    b.onclick=()=>toggle(i);return b}));
+  $("roundBar").classList.toggle("hidden",fast);$("fastBar").classList.toggle("hidden",!fast);
+  if(!fast){
+    const a=S.award[p];
+    $("bank").replaceChildren(a?S.teams[a.team]+" wins":"Points",el("b","",a?a.pts:bank(p)));
+    $("strike").disabled=S.strikes[p]>=3;
+    $("xs").replaceChildren(...[0,1,2].map(i=>{const x=el("button","x"+(i<S.strikes[p]?" on":""),"✕");
+      x.disabled=i>=S.strikes[p];x.setAttribute("aria-label","Remove a strike");
+      x.style.marginLeft=i?"8px":"0";if(x.disabled)x.style.opacity=1;
+      x.onclick=()=>{S.strikes[p]--;draw()};return x}));
+  }
+  $("teams").replaceChildren(...S.teams.map((n,t)=>{
+    const b=el("button","team"+(!fast&&S.award[p]?.team===t?" won":""));
+    b.append(el("span","name",n),el("span","score",score(t)));b.onclick=()=>give(t);return b}));
+  $("hint").textContent=fast?"Click a number to show the top answer.":"Click the team that wins the round to give it the points. Click again to undo.";
+  save()}
+
+function toggle(i){const o=S.open[S.page];if(i>=o.length)return;o[i]=!o[i];if(o[i])ding();draw(i)}
+function strike(){const p=S.page;if(p===LAST||S.strikes[p]>=3)return;S.strikes[p]++;buzz();draw();
+  $("flash").textContent="✕".repeat(S.strikes[p]);$("flash").style.fontSize="26vw";
+  $("flash").classList.remove("hidden");clearTimeout(flashT);flashT=setTimeout(()=>$("flash").classList.add("hidden"),900)}
+function give(t){const p=S.page;if(p===LAST)return;const a=S.award[p];
+  if(a&&a.team===t)S.award[p]=null;
+  else{const pts=a?a.pts:bank(p);if(!pts)return;S.award[p]={team:t,pts}}
+  draw()}
+function stopClock(){clearInterval(timer);timer=null}
+function go(d){const p=S.page+d;if(p<0||p>LAST)return;stopClock();S.page=p;draw()}
+function clock(sec){stopClock();const end=Date.now()+sec*1000,c=$("clock");c.className="";c.textContent=sec;
+  timer=setInterval(()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));c.textContent=left;
+    if(!left){stopClock();c.className="end";buzz()}},100)}
+
+$("add").onclick=()=>{names.push("Team "+(names.length+1));drawNames()};
+$("remove").onclick=()=>{names.pop();drawNames()};
+$("start").onclick=()=>{S=fresh(names.map((n,i)=>n.trim()||"Team "+(i+1)));draw()};
+$("newGame").onclick=()=>{if(confirm("Start over? This clears the scores.")){stopClock();names=S.teams.slice();S=null;save();draw()}};
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);$("strike").onclick=strike;
+$("showQ").onclick=()=>{S.shown[S.page]=true;draw()};
+document.querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>clock(+b.dataset.sec));
+document.addEventListener("keydown",e=>{
+  if(!S||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(/^[1-9]$/.test(e.key))toggle(+e.key-1);
+  else if(e.key==="x"||e.key==="X")strike();
+  else if((e.key==="q"||e.key==="Q")&&S.page<LAST){S.shown[S.page]=true;draw()}
+  else if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1)});
+load();draw();
+</script>
+</body>
+</html>

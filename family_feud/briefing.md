@@ -4,12 +4,21 @@
 
 ## Running the board
 
-- **Click a tile** to reveal that answer. Click it again to hide it.
-- **Next** (bottom right) goes to the next round.
-- **Arrow keys** reveal the answers from number 5 up to number 1. After you click a tile, stay with clicking until you press Next.
-- Keep score and strikes on the whiteboard.
-- The pages after "Game over" are there for the clickable tiles. Ignore them, and don't print the whole PDF.
-- Test clicking in full screen on the classroom computer before class.
+Open `index.html` by double-clicking it (works offline) or go to https://noahfried.github.io/slides/family_feud/. Turn the volume on for the ding and the buzzer.
+
+| To do this | Click | Or press |
+|---|---|---|
+| Show the question | Show question | Q |
+| Reveal or hide an answer | its number | 1 to 5 |
+| Add a strike | Strike | X |
+| Remove a strike | a red ✕ | |
+| Give the round's points | the winning team | |
+| Change rounds | Next / Back | arrow keys |
+
+- **Give the points before you reveal the leftover answers.** The team gets whatever is on the board when you click it. Click the team again to undo.
+- Double points are added for you. Scores are saved, so a refresh is safe.
+- To change a question, edit the list at the top of `index.html`.
+- `family_feud.pdf` is the older slide version, only useful as a backup.
 
 ## Setup (50 minutes)
 
@@ -23,7 +32,7 @@
 2. The winning team takes turns guessing, one player at a time.
 3. A wrong answer, or no answer after about 5 seconds, is a **strike**.
 4. After **three strikes**, the other team confers and gives one answer. If it's on the board, they **steal** all the points revealed so far. If not, the first team keeps them.
-5. Reveal whatever is left.
+5. Click the winning team to give it the points, **then** reveal whatever is left.
 
 Rounds 7 and 8 are worth **double points**.
 
@@ -50,7 +59,9 @@ The winning team picks two players. Player 2 leaves the room.
 
 1. Read player 1 the five questions below, with **20 seconds** in total. Write down the answers. They can say "pass."
 2. Bring in player 2 and cover player 1's answers. Same questions, **25 seconds**. If they repeat an answer, say "try again."
-3. Add up the points. **150 or more wins.** Then show the "Top answers" slide, one click per question.
+3. Add up the points. **150 or more wins.** Then click each number on the Fast Money screen to show the top answers.
+
+The timer buttons for both players are on the Fast Money screen. Write down the players' points yourself; the page doesn't add them up.
 
 | Read aloud | Points |
 |---|---|
